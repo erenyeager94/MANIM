@@ -1,83 +1,137 @@
-# Hello World Animation
+# MANIM — Simple Text Animation Studio
 
-A small Python animation project created with Manim Community Edition.
+Create a clean text animation with **Manim Community Edition**. Choose an animation style, background colour, optional background image, speed, and render quality from the terminal.
 
-This project takes the classic Hello World program and turns it into a simple visual animation with text effects, transitions, and decorative elements.
-
-## Preview
-
-The animation features a dark background, gradient typography, animated shapes, and smooth transitions.
+> One text object. One animation. No forced headings, subtitles, frames, or decorative clutter.
 
 ## Features
 
-- Animated Hello World text
-- Gradient text styling
-- Dark background
-- Decorative geometric shapes
-- Floating particle effects
-- Smooth animation transitions
+- **10 animation styles** — Write, Fade In, Slide Left, Slide Right, Rise Up, Drop Down, Zoom In, Grow from Center, Draw Outline, and Soft Reveal.
+- **Optional background image** — use an image from your computer, or skip it.
+- **Custom background colour** — enter a colour name or HEX value such as `#000000`, `#FFFFFF`, or `#101020`.
+- **White text** displayed once on screen.
+- **Animation speed** — Slow, Normal, or Fast.
+- **Render quality** — 480p, 720p, or 1080p.
+- Simple terminal-based setup; no need to edit the Python code for normal use.
 
-## Built With
+## Preview of the workflow
 
-- Python
-- Manim Community Edition
+When you run the program, it asks you to:
 
-## Getting Started
+1. Enter the text you want to animate.
+2. Select one of the 10 animation designs.
+3. Choose whether to use a background image.
+4. Enter the background colour.
+5. Select animation speed and render quality.
+6. Confirm and render the animation.
 
-### Requirements
+## Requirements
 
-- Python 3.10 or newer
-- Manim Community Edition
+- Python installed on your computer (use a version supported by Manim Community Edition).
+- Manim Community Edition.
+- FFmpeg and other Manim dependencies are installed as required by your platform.
 
-### Installation
+## Quick start — Windows PowerShell
 
-Clone the repository:
+Copy and run these commands one by one:
 
-```bash
-git clone https://github.com/YOUR-USERNAME/manim-hello-world.git
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/erenyeager94/MANIM.git
 ```
 
-Move into the project directory:
+### 2. Open the project folder
 
-```bash
-cd manim-hello-world
+```powershell
+cd MANIM
 ```
 
-Install the dependencies:
+### 3. Install the required Python package
 
-```bash
-pip install -r requirements.txt
+```powershell
+py -m pip install -r requirements.txt
 ```
 
-## Running the Animation
+If your computer uses `python` instead of `py`, run:
 
-To render the animation in low quality:
-
-```bash
-manim -pql main.py HelloWorld
+```powershell
+python -m pip install -r requirements.txt
 ```
 
-For a high-quality render:
+### 4. Start the Animation Studio
 
-```bash
-manim -pqh main.py HelloWorld
+```powershell
+py main.py
 ```
 
-## Project Structure
+Or:
+
+```powershell
+python main.py
+```
+
+Follow the prompts in the terminal to create your animation.
+
+## macOS / Linux
+
+```bash
+git clone https://github.com/erenyeager94/MANIM.git
+cd MANIM
+python3 -m pip install -r requirements.txt
+python3 main.py
+```
+
+## Using a background image
+
+When asked **Use a background image?**, enter `y` to use one or `n` to continue with a plain colour.
+
+If you choose `y`, enter the full path to an image on your computer. For example, on Windows:
 
 ```text
-manim-hello-world/
+C:\Users\YourName\Pictures\background.png
+```
+
+The image file must exist on the computer doing the render. It is not downloaded automatically from GitHub.
+
+## Render output
+
+Manim saves rendered files inside the project's `media\videos\` directory. The exact subfolder depends on the selected quality.
+
+## Project structure
+
+```text
+MANIM/
 ├── main.py
-├── README.md
 ├── requirements.txt
+├── README.md
 ├── .gitignore
 └── LICENSE
 ```
 
-## Customization
+## Troubleshooting
 
-You can modify the text, colours, animation timing, and visual elements directly in `main.py` to experiment with different animation styles.
+**Manim is not installed**
 
-## License
+Run:
 
-This project is available under the MIT License.
+```powershell
+py -m pip install -r requirements.txt
+```
+
+**The background image cannot be found**
+
+Check that the path is correct and that the image exists on the same computer where you run the program.
+
+**The render fails**
+
+Read the Manim error shown in the terminal. Check that your Python version is supported by the installed Manim release and that its system dependencies are available.
+
+## Built with
+
+- Python
+- [Manim Community Edition](https://www.manim.community/)
+
+## Repository
+
+[erenyeager94/MANIM](https://github.com/erenyeager94/MANIM)

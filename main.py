@@ -11,13 +11,13 @@ from manim import *
 # TERMINAL DESIGN
 # ─────────────────────────────────────
 
-GREEN = "\033[92m"
-CYAN = "\033[96m"
-WHITE = "\033[97m"
-RED = "\033[91m"
-DIM = "\033[90m"
-RESET = "\033[0m"
-TERM_BOLD = "\033[1m"
+TERM_GREEN = "\033[92m"
+TERM_CYAN = "\033[96m"
+TERM_WHITE = "\033[97m"
+TERM_RED = "\033[91m"
+TERM_DIM = "\033[90m"
+TERM_RESET = "\033[0m"
+TERM_TERM_BOLD = "\033[1m"
 
 
 THEMES = {
@@ -62,45 +62,45 @@ def clear():
 
 def banner():
     print(f"""
-{GREEN}{TERM_BOLD}
+{TERM_GREEN}{TERM_BOLD}
     ███╗   ███╗ █████╗ ███╗   ██╗██╗███╗   ███╗
     ████╗ ████║██╔══██╗████╗  ██║██║████╗ ████║
     ██╔████╔██║███████║██╔██╗ ██║██║██╔████╔██║
-    ██║╚██╔╝██║╔══██╗██║╚██╗██║██║██║╚██╔╝██║
+    ██║╚██╔╝██║██╔══██╗██║╚██╗██║██║██║╚██╔╝██║
     ██║ ╚═╝ ██║██║  ██║██║ ╚████║██║██║ ╚═╝ ██║
     ╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝╚═╝     ╚═╝
-{RESET}
-{CYAN}          A N I M A T I O N   S T U D I O{RESET}
-{DIM}          ───────────────────────────────{RESET}
+{TERM_RESET}
+{TERM_CYAN}          A N I M A T I O N   S T U D I O{TERM_RESET}
+{TERM_DIM}          ───────────────────────────────{TERM_RESET}
 """)
 
 
 def ask(label, default):
-    value = input(f"{CYAN}  {label} {DIM}[{default}]{RESET}: ").strip()
+    value = input(f"{TERM_CYAN}  {label} {TERM_DIM}[{default}]{TERM_RESET}: ").strip()
     return value or default
 
 
 def select(label, options):
-    print(f"\n{GREEN}  {label}{RESET}")
+    print(f"\n{TERM_GREEN}  {label}{TERM_RESET}")
 
     for key, value in options.items():
         name = value[0] if isinstance(value, tuple) else value["name"]
-        print(f"  {DIM}[{key}]{RESET} {WHITE}{name}{RESET}")
+        print(f"  {TERM_DIM}[{key}]{TERM_RESET} {TERM_WHITE}{name}{TERM_RESET}")
 
     while True:
-        choice = input(f"\n{GREEN}  >> {RESET}").strip()
+        choice = input(f"\n{TERM_GREEN}  >> {TERM_RESET}").strip()
 
         if choice in options:
             return choice
 
-        print(f"{RED}  Invalid selection.{RESET}")
+        print(f"{TERM_RED}  Invalid selection.{TERM_RESET}")
 
 
 def main():
     clear()
     banner()
 
-    print(f"{GREEN}  [ SYSTEM READY ]{RESET}\n")
+    print(f"{TERM_GREEN}  [ SYSTEM READY ]{TERM_RESET}\n")
 
     title = ask("Enter heading", "HELLO, WORLD!")
     subtitle = ask("Enter subtitle", "WELCOME TO MY WORLD")
@@ -109,16 +109,16 @@ def main():
     speed = select("ANIMATION SPEED", SPEEDS)
     quality = select("RENDER QUALITY", QUALITIES)
 
-    print(f"\n{DIM}  ─────────────────────────────────────{RESET}")
-    print(f"{GREEN}  [ PROJECT CONFIGURED ]{RESET}")
-    print(f"{DIM}  Heading : {WHITE}{title}{RESET}")
-    print(f"{DIM}  Theme   : {WHITE}{THEMES[theme]['name']}{RESET}")
-    print(f"{DIM}  Quality : {WHITE}{QUALITIES[quality][0]}{RESET}")
+    print(f"\n{TERM_DIM}  ─────────────────────────────────────{TERM_RESET}")
+    print(f"{TERM_GREEN}  [ PROJECT CONFIGURED ]{TERM_RESET}")
+    print(f"{TERM_DIM}  Heading : {TERM_WHITE}{title}{TERM_RESET}")
+    print(f"{TERM_DIM}  Theme   : {TERM_WHITE}{THEMES[theme]['name']}{TERM_RESET}")
+    print(f"{TERM_DIM}  Quality : {TERM_WHITE}{QUALITIES[quality][0]}{TERM_RESET}")
 
-    confirm = input(f"\n{GREEN}  Start rendering? (y/n): {RESET}")
+    confirm = input(f"\n{TERM_GREEN}  Start rendering? (y/n): {TERM_RESET}")
 
     if confirm.strip().lower() != "y":
-        print(f"\n{DIM}  Session closed.{RESET}")
+        print(f"\n{TERM_DIM}  Session closed.{TERM_RESET}")
         return
 
     env = os.environ.copy()
@@ -137,15 +137,15 @@ def main():
 
     clear()
     banner()
-    print(f"{GREEN}  [ RENDERING IN PROGRESS ]{RESET}\n")
+    print(f"{TERM_GREEN}  [ RENDERING IN PROGRESS ]{TERM_RESET}\n")
 
     result = subprocess.run(command, env=env, check=False)
 
     if result.returncode == 0:
-        print(f"\n{GREEN}  [ RENDER COMPLETE ]{RESET}")
-        print(f"{CYAN}  Check the media/videos folder.{RESET}")
+        print(f"\n{TERM_GREEN}  [ RENDER COMPLETE ]{TERM_RESET}")
+        print(f"{TERM_CYAN}  Check the media/videos folder.{TERM_RESET}")
     else:
-        print(f"\n{RED}  [ RENDER FAILED ]{RESET}")
+        print(f"\n{TERM_RED}  [ RENDER FAILED ]{TERM_RESET}")
 
 
 # ─────────────────────────────────────

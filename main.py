@@ -1,6 +1,5 @@
 import os
 import sys
-import random
 import subprocess
 from pathlib import Path
 
@@ -20,27 +19,17 @@ TERM_RESET = "\033[0m"
 TERM_BOLD = "\033[1m"
 
 
-THEMES = {
-    "1": {
-        "name": "Neon Blue",
-        "bg": "#080B18",
-        "colors": ["#00E5FF", "#7B2FFF", "#FF3CAC"],
-    },
-    "2": {
-        "name": "Cyberpunk",
-        "bg": "#10051D",
-        "colors": ["#FF00C8", "#00F5FF", "#FFEA00"],
-    },
-    "3": {
-        "name": "Dark Green",
-        "bg": "#050D09",
-        "colors": ["#00FF88", "#00BFA5", "#A3FF12"],
-    },
-    "4": {
-        "name": "Purple",
-        "bg": "#100B20",
-        "colors": ["#B388FF", "#7C4DFF", "#E040FB"],
-    },
+DESIGNS = {
+    "1": "Write (text appears as if being written)",
+    "2": "Fade In",
+    "3": "Slide in from Left",
+    "4": "Slide in from Right",
+    "5": "Rise from Bottom",
+    "6": "Drop from Top",
+    "7": "Zoom In",
+    "8": "Grow from Center",
+    "9": "Draw Outline",
+    "10": "Soft Reveal",
 }
 
 SPEEDS = {
@@ -75,56 +64,61 @@ def banner():
 """)
 
 
-def ask(label, default):
-    value = input(f"{TERM_CYAN}  {label} {TERM_DIM}[{default}]{TERM_RESET}: ").strip()
+def ask(label, default=""):
+    value = input(f"{TERM_CYAN}  {label}{TERM_DIM} [{default}]{TERM_RESET}: ").strip()
     return value or default
 
 
 def select(label, options):
     print(f"\n{TERM_GREEN}  {label}{TERM_RESET}")
-
     for key, value in options.items():
-        name = value[0] if isinstance(value, tuple) else value["name"]
+        name = value[0] if isinstance(value, tuple) else value
         print(f"  {TERM_DIM}[{key}]{TERM_RESET} {TERM_WHITE}{name}{TERM_RESET}")
 
     while True:
         choice = input(f"\n{TERM_GREEN}  >> {TERM_RESET}").strip()
-
         if choice in options:
             return choice
-
-        print(f"{TERM_RED}  Invalid selection.{TERM_RESET}")
+        print(f"{TERM_RED}  Invalid selection. Try again.{TERM_RESET}")
 
 
 def main():
     clear()
     banner()
+    print(f"{TERM_GREEN}  [ SIMPLE TEXT ANIMATION STUDIO ]{TERM_RESET}\n")
 
-    print(f"{TERM_GREEN}  [ SYSTEM READY ]{TERM_RESET}\n")
+    text_value = ask("Enter the text to animate", "Hello World")
+    design = select("CHOOSE YOUR ANIMATION DESIGN", DESIGNS)
 
-    title = ask("Enter heading", "HELLO, WORLD!")
-    subtitle = ask("Enter subtitle", "WELCOME TO MY WORLD")
+    use_image = ask("Use a background image? (y/n)", "n").lower()
+    image_path = ""
+    if use_image in ("y", "yes"):
+        image_path = ask("Enter full image path", "")
+        if image_path and not Path(image_path.strip('"')).expanduser().is_file():
+            print(f"{TERM_RED}  Image not found. Continuing without an image.{TERM_RESET}")
+            image_path = ""
 
-    theme = select("SELECT THEME", THEMES)
+    background_color = ask("Background colour (name or HEX)", "#000000")
     speed = select("ANIMATION SPEED", SPEEDS)
     quality = select("RENDER QUALITY", QUALITIES)
 
-    print(f"\n{TERM_DIM}  ─────────────────────────────────────{TERM_RESET}")
+    print(f"\n{TERM_DIM}  ─────────────────────────────────────────{TERM_RESET}")
     print(f"{TERM_GREEN}  [ PROJECT CONFIGURED ]{TERM_RESET}")
-    print(f"{TERM_DIM}  Heading : {TERM_WHITE}{title}{TERM_RESET}")
-    print(f"{TERM_DIM}  Theme   : {TERM_WHITE}{THEMES[theme]['name']}{TERM_RESET}")
+    print(f"{TERM_DIM}  Design : {TERM_WHITE}{DESIGNS[design]}{TERM_RESET}")
+    print(f"{TERM_DIM}  Background image : {TERM_WHITE}{'Yes' if image_path else 'No'}{TERM_RESET}")
+    print(f"{TERM_DIM}  Background colour : {TERM_WHITE}{background_color}{TERM_RESET}")
     print(f"{TERM_DIM}  Quality : {TERM_WHITE}{QUALITIES[quality][0]}{TERM_RESET}")
 
-    confirm = input(f"\n{TERM_GREEN}  Start rendering? (y/n): {TERM_RESET}")
-
-    if confirm.strip().lower() != "y":
-        print(f"\n{TERM_DIM}  Session closed.{TERM_RESET}")
+    confirm = input(f"\n{TERM_GREEN}  Start rendering? (y/n): {TERM_RESET}").strip().lower()
+    if confirm != "y":
+        print(f"{TERM_DIM}  Session closed.{TERM_RESET}")
         return
 
     env = os.environ.copy()
-    env["ANIM_TITLE"] = title
-    env["ANIM_SUBTITLE"] = subtitle
-    env["ANIM_THEME"] = theme
+    env["ANIM_TEXT"] = text_value
+    env["ANIM_DESIGN"] = design
+    env["ANIM_IMAGE"] = str(Path(image_path.strip('"')).expanduser()) if image_path else ""
+    env["ANIM_BG_COLOR"] = background_color
     env["ANIM_SPEED"] = speed
 
     command = [
@@ -159,82 +153,65 @@ def main():
 
 
 # ─────────────────────────────────────
-# ANIMATION
+# SINGLE TEXT ANIMATION
 # ─────────────────────────────────────
 
 class CustomAnimation(Scene):
 
     def construct(self):
-
-        title_text = os.environ.get("ANIM_TITLE", "HELLO, WORLD!")
-        subtitle_text = os.environ.get("ANIM_SUBTITLE", "WELCOME TO MY WORLD")
-
-        theme = THEMES.get(os.environ.get("ANIM_THEME", "1"), THEMES["1"])
+        text_value = os.environ.get("ANIM_TEXT", "Hello World")
+        design = os.environ.get("ANIM_DESIGN", "1")
         speed = SPEEDS.get(os.environ.get("ANIM_SPEED", "2"), SPEEDS["2"])[1]
+        background_color = os.environ.get("ANIM_BG_COLOR", "#000000")
+        image_path = os.environ.get("ANIM_IMAGE", "").strip()
 
-        self.camera.background_color = theme["bg"]
-        colors = theme["colors"]
+        self.camera.background_color = background_color
 
-        random.seed(42)
+        # Optional full-screen background image.
+        if image_path and Path(image_path).is_file():
+            background = ImageMobject(str(Path(image_path)))
+            background.scale_to_fit_width(config.frame_width)
+            if background.height < config.frame_height:
+                background.scale_to_fit_height(config.frame_height)
+            background.move_to(ORIGIN)
+            self.add(background)
 
-        particles = VGroup(*[
-            Dot(
-                [random.uniform(-6, 6), random.uniform(-3.3, 3.3), 0],
-                radius=0.025,
-                color=random.choice(colors)
-            )
-            for _ in range(35)
-        ])
-
-        self.play(FadeIn(particles), run_time=1 * speed)
-
-        title = Text(
-            title_text,
-            font_size=66,
-            weight="BOLD"
-        ).set_color_by_gradient(*colors)
-
-        title.scale_to_fit_width(min(title.width, 11))
-        title.move_to(UP * 0.7)
-
-        frame = SurroundingRectangle(
-            title,
-            color=colors[0],
-            buff=0.3,
-            corner_radius=0.15
+        # One simple white text object. No extra heading or subtitle.
+        message = Text(
+            text_value,
+            color="#FFFFFF",
+            font_size=64,
+            weight="NORMAL",
         )
+        message.scale_to_fit_width(config.frame_width - 1)
+        message.move_to(ORIGIN)
 
-        subtitle = Text(
-            subtitle_text,
-            font_size=22,
-            color=WHITE
-        )
+        duration = 2 * speed
 
-        subtitle.scale_to_fit_width(min(subtitle.width, 11))
-        subtitle.next_to(frame, DOWN, buff=0.55)
-
-        underline = Line(
-            LEFT * 2,
-            RIGHT * 2,
-            color=colors[1]
-        ).next_to(subtitle, DOWN, buff=0.4)
-
-        self.play(Write(title), run_time=2 * speed)
-        self.play(Create(frame), run_time=0.8 * speed)
-        self.play(FadeIn(subtitle), run_time=1 * speed)
-        self.play(GrowFromCenter(underline), run_time=0.8 * speed)
-
-        self.play(
-            Indicate(title, color=colors[0]),
-            run_time=1.2 * speed
-        )
+        if design == "1":
+            self.play(Write(message), run_time=duration)
+        elif design == "2":
+            self.play(FadeIn(message), run_time=duration)
+        elif design == "3":
+            self.play(FadeIn(message, shift=LEFT * 2), run_time=duration)
+        elif design == "4":
+            self.play(FadeIn(message, shift=RIGHT * 2), run_time=duration)
+        elif design == "5":
+            self.play(FadeIn(message, shift=DOWN * 1.5), run_time=duration)
+        elif design == "6":
+            self.play(FadeIn(message, shift=UP * 1.5), run_time=duration)
+        elif design == "7":
+            self.play(ZoomIn(message), run_time=duration)
+        elif design == "8":
+            self.play(GrowFromCenter(message), run_time=duration)
+        elif design == "9":
+            self.play(Create(message), run_time=duration)
+        elif design == "10":
+            self.play(FadeIn(message, scale=0.6), run_time=duration)
+        else:
+            self.play(FadeIn(message), run_time=duration)
 
         self.wait(2)
-
-        self.play(
-            FadeOut(VGroup(title, frame, subtitle, underline, particles)),
-            run_time=1.2 * speed
-        )
 
 
 if __name__ == "__main__":

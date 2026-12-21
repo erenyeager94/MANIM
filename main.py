@@ -191,7 +191,7 @@ class CustomAnimation(Scene):
         title = Text(
             title_text,
             font_size=66,
-            weight=BOLD
+            weight="BOLD"
         ).set_color_by_gradient(*colors)
 
         title.scale_to_fit_width(min(title.width, 11))

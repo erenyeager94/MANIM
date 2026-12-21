@@ -139,13 +139,23 @@ def main():
     banner()
     print(f"{TERM_GREEN}  [ RENDERING IN PROGRESS ]{TERM_RESET}\n")
 
-    result = subprocess.run(command, env=env, check=False)
+    try:
+        result = subprocess.run(command, env=env, check=False)
+    except KeyboardInterrupt:
+        print(f"\n{TERM_RED}  [ RENDER CANCELLED ]{TERM_RESET}")
+        return
+    except OSError as error:
+        print(f"\n{TERM_RED}  [ COULD NOT START MANIM ]{TERM_RESET}")
+        print(f"{TERM_DIM}  {error}{TERM_RESET}")
+        print(f"{TERM_CYAN}  Check that Manim is installed in this Python environment.{TERM_RESET}")
+        return
 
     if result.returncode == 0:
         print(f"\n{TERM_GREEN}  [ RENDER COMPLETE ]{TERM_RESET}")
         print(f"{TERM_CYAN}  Check the media/videos folder.{TERM_RESET}")
     else:
         print(f"\n{TERM_RED}  [ RENDER FAILED ]{TERM_RESET}")
+        print(f"{TERM_DIM}  Manim exited with code {result.returncode}.{TERM_RESET}")
 
 
 # ─────────────────────────────────────
